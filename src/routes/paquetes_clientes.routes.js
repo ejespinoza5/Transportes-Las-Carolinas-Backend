@@ -25,11 +25,12 @@ const storage = multer.memoryStorage();
 
 // Filtro para aceptar solo imágenes
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ["image/jpeg", "image/jpg"];
+  // Igual que el front: JPG y PNG (sharp convierte todo a JPG al guardar)
+  const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Solo se permiten archivos de imagen (JPEG, JPG)"), false);
+    cb(new Error("Solo se permiten archivos de imagen (JPEG, JPG, PNG)"), false);
   }
 };
 
