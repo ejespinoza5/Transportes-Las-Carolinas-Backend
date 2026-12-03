@@ -12,9 +12,28 @@ export const PaquetesClientesController = {
   getAll: async (req, res) => {
     try {
       const paquetes = await PaquetesClientesService.getAll();
+
+      // IMPORTANTE: el front espera los paquetes AGRUPADOS por cliente:
+      // [{ id_cliente, nombre_cliente, apellido_cliente, cod_casillero, paquetes: [...] }]
+      // (lo usan "Registrar paquete" en casilleros para calcular los paquetes
+      // disponibles, y el detalle del casillero). No devolver una lista plana.
+      const clientesMap = new Map();
+      for (const paquete of paquetes) {
+        if (!clientesMap.has(paquete.id_cliente)) {
+          clientesMap.set(paquete.id_cliente, {
+            id_cliente: paquete.id_cliente,
+            nombre_cliente: paquete.nombre_cliente,
+            apellido_cliente: paquete.apellido_cliente,
+            cod_casillero: paquete.cod_casillero,
+            paquetes: []
+          });
+        }
+        clientesMap.get(paquete.id_cliente).paquetes.push({ ...paquete });
+      }
+
       res.json({
         ok: true,
-        data: paquetes
+        data: [...clientesMap.values()]
       });
     } catch (error) {
       res.status(500).json({
